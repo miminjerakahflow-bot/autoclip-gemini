@@ -12,7 +12,7 @@ interface ApiConfig {
 class ApiConfigManager {
   private static instance: ApiConfigManager;
   private config: ApiConfig = {
-    baseUrl: '/api/v1',
+    baseUrl: (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, ''),
     port: 0,
     isReady: false
   };
