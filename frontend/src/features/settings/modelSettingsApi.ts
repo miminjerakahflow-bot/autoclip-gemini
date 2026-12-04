@@ -107,5 +107,5 @@ export const modelSettingsApi = {
 
 export function bindingCapability(binding: Assignment | null, lists: Record<string, ModelList>): Capability {
   if (!binding) return 'auto'
-  return binding.capability !== 'auto' ? binding.capability : lists[binding.connection_id]?.models.find(m => m.id === binding.model)?.capability || 'auto'
+  return binding.capability !== 'auto' ? binding.capability : lists[binding.connection_id]?.models?.find(m => m.id === binding.model)?.capability || 'auto'
 }
