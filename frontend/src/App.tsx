@@ -9,6 +9,7 @@ import PublishWeekPage from './pages/PublishWeekPage'
 import ImportReview from './features/studio/ImportReview'
 import StudioEditor from './features/studio/StudioEditor'
 import SettingsPage from './pages/SettingsPage'
+import LocalClipPage from './features/studio/LocalClipPage'
 import SettingsReturnListener from './features/studio/SettingsReturnListener'
 import KeyGuidePrompt from './features/settings/KeyGuidePrompt'
 import QuitGuard from './features/studio/quitGuard'
@@ -59,6 +60,7 @@ function App() {
         <Content>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/local-clip" element={<LocalClipPage />} />
             <Route path="/import/:id" element={<ImportReview />} />
             <Route path="/project/:id/studio/:draftId" element={<StudioEditor />} />
             <Route path="/project/:id/publish/week" element={<PublishWeekPage />} />
