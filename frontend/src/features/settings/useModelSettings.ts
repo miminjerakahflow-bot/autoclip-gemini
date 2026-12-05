@@ -202,7 +202,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
   const declareModel = (connection: Connection, id: string, role: 'analysis' | 'vision' | 'cover' | '') => {
     if (!settings) return
     const current = lists[connection.id]
-    const entry = current?.models.find(row => row.id === id)
+    const entry = current?.models?.find(row => row.id === id)
     if (!entry?.manual_roles || (role && !entry.manual_roles.includes(role))) return
     const offers = (connection.custom_models || []).filter(offer => offer.id !== id)
     if (role) offers.push({
@@ -729,7 +729,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
       if (controller.signal.aborted) return
       emitValidation(connection, value)
       const appliedBase = logic.applyValidation(settingsRef.current || next, connection.id, value, model, 'analysis', vision)
-      const testedEntry = available[connection.id]?.models.find(row => row.id === model)
+      const testedEntry = available[connection.id]?.models?.find(row => row.id === model)
       const applied: ModelSettings = passed(value) && !appliedBase.analysis?.model
         ? {
             ...appliedBase,
