@@ -16,8 +16,26 @@ function youtubeId(value: string): string {
 }
 
 function seconds(value: string): number {
-  const parsed = Number(value)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
+  const normalized = value.trim().replace(',', '.')
+  if (!normalized) return 0
+  const parts = normalized.split(':')
+  if (parts.length > 3 || parts.some(part => part.trim() === '')) return Number.NaN
+  const values = parts.map(Number)
+  if (values.some(part => !Number.isFinite(part) || part < 0)) return Number.NaN
+  if (parts.length === 1) return values[0]
+  if (parts.length === 2) return values[0] * 60 + values[1]
+  return values[0] * 3600 + values[1] * 60 + values[2]
+}
+
+function timecode(value: number): string {
+  if (!Number.isFinite(value) || value < 0) return '00:00'
+  const total = Math.floor(value)
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const secs = total % 60
+  return hours > 0
+    ? [hours, String(minutes).padStart(2, '0'), String(secs).padStart(2, '0')].join(':')
+    : [String(minutes).padStart(2, '0'), String(secs).padStart(2, '0')].join(':')
 }
 
 export default function LocalClipPage() {
@@ -29,8 +47,8 @@ export default function LocalClipPage() {
   const [youtubePreview, setYoutubePreview] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [fileUrl, setFileUrl] = useState('')
-  const [start, setStart] = useState('0')
-  const [end, setEnd] = useState('15')
+  const [start, setStart] = useState('00:00')
+  const [end, setEnd] = useState('00:15')
   const [duration, setDuration] = useState(0)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -49,8 +67,8 @@ export default function LocalClipPage() {
     setMessage('')
     setFile(next)
     setDuration(0)
-    setStart('0')
-    setEnd('15')
+    setStart('00:00')
+    setEnd('00:15')
     setFileUrl(next ? URL.createObjectURL(next) : '')
   }
 
@@ -174,22 +192,26 @@ export default function LocalClipPage() {
     <section style={{ border: '1px solid var(--ac-line)', borderRadius: 16, padding: 18, marginBottom: 18, background: 'var(--ac-card)' }}>
       <h2 style={{ fontSize: 18, marginBottom: 10 }}>2. Pilih file video untuk dipotong</h2>
       <input type="file" accept="video/*" onChange={e => loadFile(e.target.files?.[0] || null)} />
-      {fileUrl && <video ref={videoRef} src={fileUrl} controls playsInline preload="metadata" onLoadedMetadata={e => { const d = e.currentTarget.duration; setDuration(Number.isFinite(d) ? d : 0); setEnd(String(Math.min(15, Math.floor(d) || 15))) }} style={{ width: '100%', maxHeight: 420, marginTop: 14, borderRadius: 12, background: '#000' }} />}
+      {fileUrl && <video ref={videoRef} src={fileUrl} controls playsInline preload="metadata" onLoadedMetadata={e => { const d = e.currentTarget.duration; setDuration(Number.isFinite(d) ? d : 0); setEnd(timecode(Math.min(15, Math.floor(d) || 15))) }} style={{ width: '100%', maxHeight: 420, marginTop: 14, borderRadius: 12, background: '#000' }} />}
       {duration > 0 && <p style={{ color: 'var(--ac-muted)', fontSize: 12, marginTop: 6 }}>Durasi video: {duration.toFixed(1)} detik</p>}
     </section>
 
     <section style={{ border: '1px solid var(--ac-line)', borderRadius: 16, padding: 18, background: 'var(--ac-card)' }}>
       <h2 style={{ fontSize: 18, marginBottom: 12 }}>3. Atur waktu & potong klip</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
-        <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Mulai (detik)
-          <input type="number" min="0" step="0.1" value={start} onChange={e => setStart(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
+        <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Mulai (mm:ss atau detik)
+          <input type="text" inputMode="decimal" value={start} onChange={e => setStart(e.target.value)} placeholder="00:10" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
         </label>
-        <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Selesai (detik)
-          <input type="number" min="0.1" step="0.1" value={end} onChange={e => setEnd(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
+        <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Selesai (mm:ss atau detik)
+          <input type="text" inputMode="decimal" value={end} onChange={e => setEnd(e.target.value)} placeholder="00:30" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
         </label>
       </div>
       <p style={{ color: 'var(--ac-sub)', fontSize: 13, margin: '12px 0' }}>Durasi klip: {Math.max(0, endSec - startSec).toFixed(1)} detik</p>
-      {!validRange && <p role="alert" style={{ color: '#e66a5c', marginBottom: 12 }}>Waktu selesai harus lebih besar dari waktu mulai dan tidak boleh melebihi durasi video.</p>}
+      {!validRange && <p role="alert" style={{ color: '#e66a5c', marginBottom: 12 }}>Format waktu gunakan detik (mis. 12.5) atau mm:ss (mis. 00:12). Waktu selesai harus lebih besar dari waktu mulai dan tidak boleh melebihi durasi video.</p>}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        <Btn disabled={!file || !videoRef.current} onClick={() => { if (videoRef.current) setStart(timecode(videoRef.current.currentTime)) }}>Mulai: posisi sekarang</Btn>
+        <Btn disabled={!file || !videoRef.current} onClick={() => { if (videoRef.current) setEnd(timecode(videoRef.current.currentTime)) }}>Selesai: posisi sekarang</Btn>
+      </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         <Btn disabled={!file || !validRange || busy} onClick={() => void previewLocal()}>Putar segmen</Btn>
         <Btn variant="cta" disabled={!file || !validRange || busy} loading={busy} onClick={() => void exportLocal()}>Potong & unduh WebM</Btn>
