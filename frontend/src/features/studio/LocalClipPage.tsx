@@ -200,10 +200,10 @@ export default function LocalClipPage() {
       <h2 style={{ fontSize: 18, marginBottom: 12 }}>3. Atur waktu & potong klip</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
         <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Mulai (mm:ss atau detik)
-          <input type="text" inputMode="decimal" value={start} onChange={e => setStart(e.target.value)} placeholder="00:10" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
+          <input type="text" inputMode="text" value={start} onChange={e => setStart(e.target.value)} placeholder="00:10" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
         </label>
         <label style={{ fontSize: 13, color: 'var(--ac-sub)' }}>Selesai (mm:ss atau detik)
-          <input type="text" inputMode="decimal" value={end} onChange={e => setEnd(e.target.value)} placeholder="00:30" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
+          <input type="text" inputMode="text" value={end} onChange={e => setEnd(e.target.value)} placeholder="00:30" style={{ display: 'block', width: '100%', padding: 12, marginTop: 6, borderRadius: 10, border: '1px solid var(--ac-line)', background: 'var(--ac-bg)', color: 'var(--ac-ink)' }} />
         </label>
       </div>
       <p style={{ color: 'var(--ac-sub)', fontSize: 13, margin: '12px 0' }}>Durasi klip: {Math.max(0, endSec - startSec).toFixed(1)} detik</p>
